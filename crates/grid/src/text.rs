@@ -79,7 +79,7 @@ impl NumericTable {
         let [run] = layout.runs.as_slice() else {
             return None;
         };
-        let [glyph] = run.glyphs.as_slice() else {
+        let [glyph] = &run.glyphs[..] else {
             return None;
         };
         Some(NumericGlyph {

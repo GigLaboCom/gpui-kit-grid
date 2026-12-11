@@ -33,6 +33,7 @@ chrono.workspace = true
 gpui-kit.workspace = true
 gpui-kit-grid-macros = { workspace = true, optional = true }
 imbl.workspace = true
+jiff.workspace = true
 log.workspace = true
 parking_lot.workspace = true
 rustc-hash.workspace = true
@@ -43,6 +44,8 @@ serde_json.workspace = true
 web-time.workspace = true
 
 [dev-dependencies]
+# The `orders` example's wall clock (`Utc::now()`); the library has none.
+chrono = { workspace = true, features = ["clock"] }
 fastrand.workspace = true
 # The examples' "More from GigLabo" button in their app bars.
 giglabo-products.workspace = true

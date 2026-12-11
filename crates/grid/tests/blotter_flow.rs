@@ -178,7 +178,9 @@ fn open(
     let primaries = Rc::new(RefCell::new(Vec::new()));
     let cancelled = Rc::new(RefCell::new(Vec::new()));
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             let (runner, primaries, cancelled) =
                 (runner.clone(), primaries.clone(), cancelled.clone());
             gpui_kit::open_window(
@@ -213,7 +215,7 @@ fn open(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Rc::new(RefCell::new(Vec::new()));

@@ -352,7 +352,9 @@ impl Render for Root {
 fn open_with_schema(cx: &mut TestAppContext, schema: GridSchema<ItemColumn>) -> Fixture {
     cx.update(gpui_kit::init);
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -362,7 +364,7 @@ fn open_with_schema(cx: &mut TestAppContext, schema: GridSchema<ItemColumn>) -> 
                     ..Default::default()
                 },
                 cx,
-                |_, cx| {
+                move |_, cx| {
                     cx.new(|cx| Root {
                         grid: cx.new(|cx| {
                             LiveGridState::new_standalone(
@@ -376,7 +378,7 @@ fn open_with_schema(cx: &mut TestAppContext, schema: GridSchema<ItemColumn>) -> 
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Rc::new(RefCell::new(Vec::new()));

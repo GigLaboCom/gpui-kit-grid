@@ -119,7 +119,9 @@ fn open_with(
         gpui_kit_grid::init(cx);
     });
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -129,7 +131,7 @@ fn open_with(
                     ..Default::default()
                 },
                 cx,
-                |_, cx| {
+                move |_, cx| {
                     cx.new(|cx| Root {
                         grid: cx.new(|cx| {
                             configure(
@@ -146,7 +148,7 @@ fn open_with(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Events::default();

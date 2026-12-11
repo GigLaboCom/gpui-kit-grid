@@ -82,7 +82,7 @@ pub fn run(settings: Settings, dir: &std::path::Path, seconds: Option<u64>) {
         dir,
         size(px(WIDTH), px(HEIGHT)),
         super::configure,
-        |window, cx| super::open(settings, window, cx),
+        move |window, cx| super::open(settings, window, cx),
     ) else {
         return;
     };
@@ -165,7 +165,7 @@ fn run_helsinki(settings: Settings, dir: &std::path::Path, seconds: Option<u64>)
         dir,
         size(px(WIDTH), px(HEIGHT)),
         super::configure,
-        |window, cx| super::open(settings, window, cx),
+        move |window, cx| super::open(settings, window, cx),
     ) else {
         return;
     };

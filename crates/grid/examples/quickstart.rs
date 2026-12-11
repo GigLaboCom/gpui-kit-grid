@@ -13,6 +13,7 @@ use std::{
     time::Duration,
 };
 
+use gpui_kit::TaskExt as _;
 use gpui_kit::{
     App, AppContext as _, Bounds, Context, Entity, IntoElement, Render, Window, WindowBounds,
     WindowOptions,
@@ -204,7 +205,8 @@ fn main() {
                 ))),
                 ..Default::default()
             };
-            gpui_kit::open_window(options, cx, |_, cx| trades_window(cx)).expect("open window");
+            gpui_kit::open_window(options, cx, move |_, cx| trades_window(cx))
+                .detach_and_log_err(cx);
             cx.activate(true);
         });
 }

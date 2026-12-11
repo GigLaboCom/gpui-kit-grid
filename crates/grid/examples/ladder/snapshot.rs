@@ -38,11 +38,12 @@ const SETTLE: Duration = Duration::from_millis(1_500);
 
 pub fn run(mut settings: Settings, dir: &Path) {
     settings.seed = settings.seed.or(Some(SEED));
-    let Some((mut snapshot, screen)) =
-        Snapshot::open(dir, size(px(WIDTH), px(HEIGHT)), crate::setup, |_, cx| {
-            cx.new(|cx| Screen::new(&settings, cx))
-        })
-    else {
+    let Some((mut snapshot, screen)) = Snapshot::open(
+        dir,
+        size(px(WIDTH), px(HEIGHT)),
+        crate::setup,
+        move |_, cx| cx.new(|cx| Screen::new(&settings, cx)),
+    ) else {
         return;
     };
 

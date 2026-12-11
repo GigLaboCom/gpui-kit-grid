@@ -77,6 +77,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+use gpui_kit::TaskExt as _;
 use gpui_kit::component::{
     ActiveTheme as _, IndexPath, Sizable as _, Size,
     input::{InputEvent, InputState},
@@ -1053,7 +1054,7 @@ fn main() {
                 window.focus(&grid, cx);
                 root
             })
-            .expect("open window");
+            .detach_and_log_err(cx);
             // Bring the window to the front: an occluded window draws no frames.
             cx.activate(true);
         });
@@ -1171,7 +1172,9 @@ mod toolbar_tests {
             saved_layout: None,
         };
         let (window, root) = cx
-            .update(|cx| {
+            .foreground_executor()
+            .clone()
+            .block_test(cx.update(|cx| {
                 gpui_kit::open_window(
                     WindowOptions {
                         window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -1181,9 +1184,9 @@ mod toolbar_tests {
                         ..Default::default()
                     },
                     cx,
-                    |window, cx| cx.new(|cx| Root::new(settings, window, cx)),
+                    move |window, cx| cx.new(|cx| Root::new(settings, window, cx)),
                 )
-            })
+            }))
             .expect("open window");
         let fixture = Fixture { window, root };
         // The first load, as the producer writes it.

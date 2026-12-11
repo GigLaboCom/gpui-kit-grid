@@ -11,7 +11,7 @@ resolver = "2"
 [workspace.package]
 edition = "2024"
 # The `rust-toolchain.toml` channel.
-rust-version = "1.98"
+rust-version = "1.100"
 license = "Apache-2.0"
 repository = "https://github.com/GigLaboCom/gpui-kit-grid"
 homepage = "https://gkg.giglabo.com"
@@ -28,7 +28,7 @@ readme = "README.md"
 # new GPUI snapshot, and `Cargo.lock` holds the exact release. To build
 # against a local gpui-kit checkout instead, see CONTRIBUTING.md, "A local
 # gpui-kit checkout".
-gpui-kit = "0.10"
+gpui-kit = "0.13"
 gpui-kit-grid = { path = "crates/grid" }
 gpui-kit-grid-feed = { path = "crates/grid-feed" }
 # Exact: the grid and its derive ship together, on one version (as serde and
@@ -43,6 +43,10 @@ giglabo-products = { path = "crates/products" }
 # and without `wasmbind` nothing pulls in `js-sys`.
 chrono = { version = "0.4.38", default-features = false, features = ["std"] }
 imbl = "7.0.2"
+# The date editor's calendar and time field (`state/editors/date.rs`) take
+# jiff's civil dates and times; the cell keeps chrono's. Same requirement as
+# gpui-kit `crates/base`.
+jiff = "1.0"
 # Same requirement as gpui-kit `Cargo.toml`.
 log = "0.4"
 parking_lot = "0.12.5"

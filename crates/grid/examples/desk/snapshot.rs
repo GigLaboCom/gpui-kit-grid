@@ -36,11 +36,12 @@ pub fn run(mut settings: Settings, dir: &Path) {
     settings.seed = settings.seed.or(Some(SEED));
     settings.quit_after = None;
 
+    let first_theme = settings.theme;
     let Some((mut snapshot, desk)) = Snapshot::open(
         dir,
         size(px(WIDTH), px(HEIGHT)),
         crate::trading::theme::install::<DeskTheme>,
-        |window, cx| cx.new(|cx| Desk::new(&settings, window, cx)),
+        move |window, cx| cx.new(|cx| Desk::new(&settings, window, cx)),
     ) else {
         return;
     };
@@ -57,7 +58,7 @@ pub fn run(mut settings: Settings, dir: &Path) {
             .stats()
             .cell_hosts()
     });
-    let mut last = settings.theme;
+    let mut last = first_theme;
     for &theme in DeskTheme::ALL {
         snapshot.update(|cx| theme.apply(cx));
         snapshot.run_for(SETTLE);

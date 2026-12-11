@@ -1449,7 +1449,9 @@ fn test_live_grid_accessibility_label(cx: &mut TestAppContext) {
         gpui_kit_grid::init(cx);
     });
     let (window, _) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -1459,7 +1461,7 @@ fn test_live_grid_accessibility_label(cx: &mut TestAppContext) {
                     ..Default::default()
                 },
                 cx,
-                |_, cx| {
+                move |_, cx| {
                     cx.new(|cx| Labelled {
                         grid: cx.new(|cx| {
                             LiveGridState::new_standalone(
@@ -1474,7 +1476,7 @@ fn test_live_grid_accessibility_label(cx: &mut TestAppContext) {
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     cx.run_until_parked();
     let root = cx

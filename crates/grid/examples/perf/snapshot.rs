@@ -33,7 +33,7 @@ const PAUSED: Duration = Duration::from_secs(3);
 
 pub fn run(settings: &Settings, dir: &Path) {
     // The scenario decides when to quit.
-    let settings = &Settings {
+    let settings = Settings {
         quit_after: None,
         ..settings.clone()
     };
@@ -41,7 +41,7 @@ pub fn run(settings: &Settings, dir: &Path) {
         dir,
         size(px(WIDTH), px(HEIGHT)),
         super::configure,
-        |window, cx| cx.new(|cx| Perf::new(settings, window, cx)),
+        move |window, cx| cx.new(|cx| Perf::new(&settings, window, cx)),
     ) else {
         return;
     };

@@ -48,7 +48,7 @@ pub fn run(mut settings: Settings, dir: &Path) {
         dir,
         size(px(WIDTH), px(HEIGHT)),
         super::configure,
-        |window, cx| cx.new(|cx| Ops::new(&settings, window, cx)),
+        move |window, cx| cx.new(|cx| Ops::new(&settings, window, cx)),
     ) else {
         return;
     };

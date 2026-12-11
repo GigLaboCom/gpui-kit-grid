@@ -121,8 +121,8 @@ if [[ -n "${RUSTFLAGS:-}" ]]; then
 else
     export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="${REMAP[*]}"
 fi
-# gpui-kit (0.10) depends on gpui_web with its default `multithreaded`
-# feature, whose `wasm_thread` dependency needs a nightly feature gate even
+# gpui-kit's default `web-threads` feature turns on gpui_web's
+# `multithreaded`, whose `wasm_thread` dependency needs a nightly feature gate even
 # in this single-threaded build (GPUI itself leaves the feature off since
 # zed#65289). RUSTC_BOOTSTRAP lets the repository's pinned stable toolchain
 # build it; nothing here uses a nightly feature otherwise.

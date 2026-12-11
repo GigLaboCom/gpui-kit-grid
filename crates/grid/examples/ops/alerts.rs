@@ -752,7 +752,9 @@ mod element_tests {
             .map(Arc::new),
         );
         let (window, root) = cx
-            .update(|cx| {
+            .foreground_executor()
+            .clone()
+            .block_test(cx.update(|cx| {
                 let options = WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
                         origin: Default::default(),
@@ -760,7 +762,7 @@ mod element_tests {
                     })),
                     ..Default::default()
                 };
-                gpui_kit::open_window(options, cx, |_, cx| {
+                gpui_kit::open_window(options, cx, move |_, cx| {
                     cx.new(|cx| Root {
                         grid: cx.new(|cx| {
                             LiveGridState::new(schema(), Alerts, store, cx)
@@ -768,7 +770,7 @@ mod element_tests {
                         }),
                     })
                 })
-            })
+            }))
             .expect("open window");
         for _ in 0..3 {
             cx.executor().advance_clock(Duration::from_millis(20));
@@ -873,13 +875,15 @@ mod console_tests {
         writer.replace_all([alert(1, 3.), alert(2, 1.)]);
         let (commands, _inbox) = mpsc::channel();
         let (window, console) = cx
-            .update(|cx| {
+            .foreground_executor()
+            .clone()
+            .block_test(cx.update(|cx| {
                 gpui_kit::open_window(WindowOptions::default(), cx, move |window, cx| {
                     cx.new(|cx| {
                         AlertConsole::new(store, commands, Control::new(), None, window, cx)
                     })
                 })
-            })
+            }))
             .expect("open window");
         settle(cx, window);
         let grid = console.read_with(cx, |console, _| console.grid.clone());

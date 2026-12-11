@@ -247,7 +247,9 @@ where
         .column(GridColumn::new(Symbol, "Symbol"))
         .column(GridColumn::new(Price, "Price"));
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -275,7 +277,7 @@ where
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Events::<D>::default();

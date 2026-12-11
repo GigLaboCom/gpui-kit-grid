@@ -171,7 +171,9 @@ fn open_grid<D: LiveGridDelegate>(
         gpui_kit_grid::init(cx);
     });
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -181,7 +183,7 @@ fn open_grid<D: LiveGridDelegate>(
                     ..Default::default()
                 },
                 cx,
-                |_, cx| {
+                move |_, cx| {
                     cx.new(|cx| Root {
                         grid: cx.new(|cx| {
                             configure(LiveGridState::new_standalone(
@@ -195,7 +197,7 @@ fn open_grid<D: LiveGridDelegate>(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events: EventLog<D::Row> = Rc::new(RefCell::new(Vec::new()));
@@ -1452,7 +1454,9 @@ pub fn open_pair(
             .column(GridColumn::new(ItemColumn::Price, "Price"))
     };
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -1462,7 +1466,7 @@ pub fn open_pair(
                     ..Default::default()
                 },
                 cx,
-                |_, cx| {
+                move |_, cx| {
                     cx.new(|cx| PairRoot {
                         a: cx.new(|cx| {
                             configure_a(LiveGridState::new_standalone(
@@ -1483,7 +1487,7 @@ pub fn open_pair(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let (a, b) = root.read_with(cx, |root, _| (root.a.clone(), root.b.clone()));
     let log = |cx: &mut TestAppContext, grid: &Entity<LiveGridState<Items>>| {

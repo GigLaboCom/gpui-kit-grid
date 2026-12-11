@@ -556,14 +556,6 @@ impl<D: LiveGridDelegate> GridBody<D> {
     }
 }
 
-impl<D: LiveGridDelegate> IntoElement for GridBody<D> {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 impl<D: LiveGridDelegate> Element for GridBody<D> {
     type RequestLayoutState = ();
     type PrepaintState = BodyPrepaint;
@@ -655,7 +647,7 @@ impl<D: LiveGridDelegate> Element for GridBody<D> {
                 |window| {
                     // One layer per region: quads skip the scene's R-tree, and all
                     // quads of the layer draw before its glyphs.
-                    window.paint_layer(region.mask, |window| {
+                    window.paint_layer(|window| {
                         for (bounds, color) in region
                             .quads
                             .iter()

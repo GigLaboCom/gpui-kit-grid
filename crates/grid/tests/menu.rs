@@ -250,7 +250,9 @@ fn open(
     let log = Rc::new(RefCell::new(Log::default()));
     let primary = Rc::new(Cell::new(None));
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             let (log, primary) = (log.clone(), primary.clone());
             gpui_kit::open_window(
                 WindowOptions {
@@ -279,7 +281,7 @@ fn open(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Rc::new(RefCell::new(Vec::new()));
@@ -439,7 +441,7 @@ impl Fixture {
     }
 
     /// The items of the open menus, the top-level menu first, each top to
-    /// bottom (separators and custom items have no label).
+    /// bottom (custom items have no label; separators are not items).
     fn menu_items(&self, cx: &mut TestAppContext) -> Vec<ElementSnapshot> {
         self.input(cx, |window, _| {
             let mut items: Vec<ElementSnapshot> = gpui_kit::base::test_support::snapshots(window)
@@ -1067,15 +1069,12 @@ fn test_primary_command_dispatches_confirm(cx: &mut TestAppContext) {
     let fixture = open(cx, 10, |grid| grid);
     fixture.primary.set(Some("Open"));
     fixture.right_click(cx, cell(3, Col::Price));
-    // The primary command and its separator come first. A custom element
+    // The primary command comes first, then its separator, which is not an
+    // item. A custom element
     // item has no label of its own; AccessKit names it after the value of
     // its `Label` descendant.
     let items = fixture.menu_items(cx);
-    assert_eq!(
-        items.len(),
-        7,
-        "primary, separator, Copy, Copy all, separator, Sort, Column"
-    );
+    assert_eq!(items.len(), 5, "primary, Copy, Copy all, Sort, Column");
     assert_eq!(items[0].label(), None);
     let name = fixture.input(cx, |window, _| window.find("live-grid-primary-command"));
     assert_eq!(name.role(), Some(Role::Label));
@@ -1098,7 +1097,7 @@ fn test_primary_command_dispatches_confirm(cx: &mut TestAppContext) {
     fixture.events.borrow_mut().clear();
     fixture.primary.set(None);
     fixture.right_click(cx, cell(3, Col::Price));
-    assert_eq!(fixture.menu_items(cx).len(), 5);
+    assert_eq!(fixture.menu_items(cx).len(), 4);
     fixture.press(cx, "escape");
     assert!(fixture.confirms().is_empty());
     fixture.input(cx, |window, cx| {
