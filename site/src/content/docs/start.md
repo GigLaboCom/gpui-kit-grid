@@ -11,20 +11,21 @@ Add the grid with the gpui-kit release it is built against, so the application a
 
 ```toml
 [dependencies]
-gpui-kit = "0.10"
-gpui-kit-grid = "2"
+gpui-kit = "0.13"
+gpui-kit-grid = "3"
 ```
 
 Each major version of the grid is built against one minor release of gpui-kit, which pins its GPUI snapshot exactly:
 
 | gpui-kit-grid | gpui-kit | Rust |
 |---|---|---|
+| 3 | 0.13 | 1.100 |
 | 2 | 0.10 | 1.98 |
 | 1.0 (GitHub only, tag `v1.0.0`) | git revision `146ab45` | 1.95 |
 
 The application reaches GPUI through gpui-kit (`gpui_kit::App`, `gpui_kit::Window` and the rest), as the grid does; it does not list a GPUI crate of its own.
 
-Rust 1.98 or newer. Two features are off by default:
+Rust 1.100 or newer. Two features are off by default:
 
 | Feature | What it adds |
 |---|---|

@@ -37,14 +37,15 @@ Measured with the headless `spike_bench` example (release, macOS); the [Performa
 
 ```toml
 [dependencies]
-gpui-kit = "0.10"
-gpui-kit-grid = "2"
+gpui-kit = "0.13"
+gpui-kit-grid = "3"
 ```
 
 Each major version of the grid is built against one minor release of gpui-kit, which pins its GPUI snapshot exactly:
 
 | gpui-kit-grid | gpui-kit | Rust |
 |---|---|---|
+| 3 | 0.13 | 1.100 |
 | 2 | 0.10 | 1.98 |
 | 1.0 (GitHub only, tag `v1.0.0`) | git revision `146ab45` | 1.95 |
 
@@ -173,7 +174,7 @@ The site is built from `site/` (Astro Starlight): `bun install --cwd site --froz
 
 ## Development
 
-Requires Rust 1.98 (`rust-toolchain.toml`). gpui-kit comes from crates.io, on one minor release (`Cargo.lock` holds the exact one); to build against a local gpui-kit checkout instead, see "A local gpui-kit checkout" in [CONTRIBUTING.md](https://github.com/GigLaboCom/gpui-kit-grid/blob/main/CONTRIBUTING.md).
+Requires Rust 1.100 (`rust-toolchain.toml`). gpui-kit comes from crates.io, on one minor release (`Cargo.lock` holds the exact one); to build against a local gpui-kit checkout instead, see "A local gpui-kit checkout" in [CONTRIBUTING.md](https://github.com/GigLaboCom/gpui-kit-grid/blob/main/CONTRIBUTING.md).
 
 | Path | Contents |
 |---|---|

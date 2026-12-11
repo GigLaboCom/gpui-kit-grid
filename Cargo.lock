@@ -2816,7 +2816,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-grid"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "async-channel",
  "chrono",
@@ -2849,11 +2849,11 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-grid-feed"
-version = "2.0.0"
+version = "3.0.0"
 
 [[package]]
 name = "gpui-kit-grid-gateway"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "async-channel",
  "fastrand",
@@ -2866,7 +2866,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-grid-macros"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "gpui-kit-grid",
  "proc-macro2",
