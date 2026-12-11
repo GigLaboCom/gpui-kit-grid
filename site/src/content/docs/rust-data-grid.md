@@ -7,14 +7,14 @@ sidebar:
 
 A Rust data grid comes with a UI toolkit: an egui application takes an egui table, a GPUI application a GPUI one. This page lists the tables each toolkit has, whether the toolkit is chosen already or not.
 
-What it says about another library comes from that library's own documentation, README or source, at the version named, as of November 2026. A feature it does not list for a library is one its documentation does not mention. If something here has changed or is wrong, please [open an issue](https://github.com/GigLaboCom/gpui-kit-grid/issues).
+What it says about another library comes from that library's own documentation, README or source, at the version named, as of December 2026. A feature it does not list for a library is one its documentation does not mention. If something here has changed or is wrong, please [open an issue](https://github.com/GigLaboCom/gpui-kit-grid/issues).
 
 ## In short
 
 | Library | Toolkit | Draws | Rows by | Sorting and filtering | Groups and trees |
 |---|---|---|---|---|---|
 | gpui-kit-grid 3.0 | GPUI, gpui-kit 0.13 | Visible cells, painted by one element | Key | Built in, in the background | Groups with aggregates, trees |
-| `DataTable`, gpui-kit 0.10 | GPUI, gpui-kit 0.10 | An element per visible cell | Index | The delegate sorts on a click; no filtering | No |
+| `DataTable`, gpui-kit 0.13 | GPUI, gpui-kit 0.13 | An element per visible cell | Index | The delegate sorts on a click, by one column or several; no filtering | No |
 | gpui-table 0.9 | GPUI, gpui-kit 0.9 | As `DataTable` | Index; an optional row id keeps the selection | Built in, on the UI thread | Not documented |
 | sqlly-datatable 4.1 | GPUI, gpui 0.2 | Visible rows, painted on a canvas | Position | Built in, on the UI thread | One group column; a pivot view |
 | egui_extras `TableBuilder` 0.37 | egui | Visible rows, with `rows()` | Index | The application's | No |
@@ -48,17 +48,17 @@ A live data grid on gpui-kit 0.13, Apache-2.0. A background task owns the rows a
 
 ### gpui-kit `DataTable`
 
-The table of [gpui-kit](https://gpui-kit.com/component/data-table/) 0.10 (crate `gpui-component`, Apache-2.0).
+The table of [gpui-kit](https://gpui-kit.com/component/data-table/) 0.13 (crate `gpui-component`, Apache-2.0).
 
-- Rows go through a uniform list and the scrolling columns through a virtual list, so it builds an element for each visible cell; fixed columns are always built. Rows have one height, from the table's size.
+- Rows go through a uniform list; the visible scrolling columns are worked out once per frame and each row builds an element for each of them, so it builds an element for each visible cell; fixed columns are always built. Rows have one height, from the table's size. `frozen_rows` keeps leading rows under the header while the rest scroll.
 - A `TableDelegate`, owned by the `TableState` entity, gives the cells: its hooks take `&mut self` on the UI thread, and rows are addressed by index.
-- A click on a header's sort icon calls the delegate's `perform_sort`, one column at a time; the delegate sorts. There is no filtering API. The selection is a position, so after a sort it stays on the same position, not on the same row.
+- A click on a header's sort icon calls the delegate's `perform_sort`, one column at a time; with `multi_sort(true)`, Shift-click adds columns and the delegate's `perform_multi_sort` gets the whole order. The delegate sorts. There is no filtering API; gpui-kit's example of filters, grouping and inline edits does them in the application. The selection is a position, so after a sort it stays on the same position, not on the same row.
 - Columns resize (a double click fits one), move within their region and are fixed left or right; headers can be grouped in levels.
 - One row, column or cell is selected at a time, with keyboard navigation; a row has a context menu; `has_more` and `load_more` load rows as the user scrolls.
 - `cell_text` and `dump` give the cells as text for an export the application writes. There is no editing, change highlight, row grouping or tree.
 - gpui-kit's plain `Table` is stateless, without virtual scrolling, for small static data.
 
-Sources: [the data table's page](https://gpui-kit.com/component/data-table/), [delegate.rs](https://docs.rs/crate/gpui-component/0.10.0/source/src/table/delegate.rs) and [state.rs](https://docs.rs/crate/gpui-component/0.10.0/source/src/table/state.rs) of gpui-component 0.10.0.
+Sources: [the data table's page](https://gpui-kit.com/component/data-table/), [delegate.rs](https://docs.rs/crate/gpui-component/0.13.0/source/src/table/delegate.rs) and [state.rs](https://docs.rs/crate/gpui-component/0.13.0/source/src/table/state.rs) of gpui-component 0.13.0.
 
 ### gpui-table
 
