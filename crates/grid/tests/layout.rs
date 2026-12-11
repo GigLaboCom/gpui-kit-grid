@@ -203,7 +203,9 @@ struct Fixture {
 /// Shows `grid` in a 400 px window.
 fn show(cx: &mut TestAppContext, grid: Entity<LiveGridState<Quotes>>, events: Events) -> Fixture {
     let (window, _) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             let grid = grid.clone();
             gpui_kit::open_window(
                 WindowOptions {
@@ -214,9 +216,9 @@ fn show(cx: &mut TestAppContext, grid: Entity<LiveGridState<Quotes>>, events: Ev
                     ..Default::default()
                 },
                 cx,
-                |_, cx| cx.new(|_| Root { grid }),
+                move |_, cx| cx.new(|_| Root { grid }),
             )
-        })
+        }))
         .expect("open window");
     let fixture = Fixture {
         window,

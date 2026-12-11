@@ -41,6 +41,8 @@ use crate::common::{
 
 /// The one family the text system knows.
 const FAMILY: &str = "Grid Test Sans";
+/// The theme's family, which the text system does not know.
+const THEME_FAMILY: &str = "Grid Test Theme Sans";
 /// The grid's width; the column chooser is right of it.
 const GRID_WIDTH: f32 = 800.;
 const WIDTH: f32 = GRID_WIDTH + 300.;
@@ -108,6 +110,12 @@ impl PlatformTextSystem for OneFamily {
 
 /// An application on [`OneFamily`], on the executor of the test's `cx`.
 fn one_family_app(cx: &TestAppContext) -> TestAppContext {
+    // gpui-kit's theme probes for an installed monospace family on its first
+    // `init` in a process, by resolving it, and keeps the answer; it skips the
+    // probe only on the web. A native test of the web's one family would
+    // panic in that probe before any grid text, so the probe runs here on the
+    // test's own text system first.
+    cx.update(gpui_kit::init);
     TestAppContext::build_with_text_system(
         cx.dispatcher.clone(),
         None,
@@ -158,10 +166,17 @@ fn open<D: LiveGridDelegate>(
 ) -> (AnyWindowHandle, Entity<LiveGridState<D>>) {
     cx.update(|cx| {
         gpui_kit::init(cx);
+        // gpui-kit names the family `.SystemUIFont` resolves to on the theme,
+        // once this update ends, unless the theme names another family by
+        // then. One the text system does not know keeps text in the theme's
+        // font panicking, as `.SystemUIFont` does.
+        gpui_kit::component::Theme::global_mut(cx).font_family = THEME_FAMILY.into();
         gpui_kit_grid::init(cx);
     });
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -187,7 +202,7 @@ fn open<D: LiveGridDelegate>(
                     cx.new(|_| FamilyRoot { grid, chooser })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let writer = grid.read_with(cx, |grid, _| grid.writer());

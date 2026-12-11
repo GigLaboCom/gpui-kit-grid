@@ -113,7 +113,9 @@ fn open_panel(
     });
     let panel = Rc::new(Cell::new(true));
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -140,7 +142,7 @@ fn open_panel(
                     }
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Rc::new(std::cell::RefCell::new(Vec::new()));

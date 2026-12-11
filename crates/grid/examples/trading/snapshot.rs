@@ -42,7 +42,7 @@ impl Snapshot {
         dir: &Path,
         size: Size<Pixels>,
         setup: impl FnOnce(&mut App),
-        build: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+        build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
     ) -> Option<(Self, Entity<V>)> {
         if let Err(error) = std::fs::create_dir_all(dir) {
             err!("{}: {error}", dir.display());
@@ -68,7 +68,9 @@ impl Snapshot {
             ..Default::default()
         };
         let (window, view) = cx
-            .update(|cx| gpui_kit::open_window(options, cx, build))
+            .foreground_executor()
+            .clone()
+            .block_test(cx.update(|cx| gpui_kit::open_window(options, cx, build)))
             .expect("open a headless window");
         let snapshot = Self {
             cx,

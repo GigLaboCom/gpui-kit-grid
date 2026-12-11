@@ -43,7 +43,7 @@ pub fn run(mut settings: Settings, dir: &Path) {
         dir,
         size(px(WIDTH), px(HEIGHT)),
         crate::configure,
-        |window, cx| cx.new(|cx| Wire::new(&settings, window, cx)),
+        move |window, cx| cx.new(|cx| Wire::new(&settings, window, cx)),
     ) else {
         return;
     };

@@ -45,7 +45,7 @@ pub fn run(settings: Settings, dir: &Path) {
         dir,
         size(px(WIDTH), px(HEIGHT)),
         super::configure,
-        |window, cx| super::open(settings, window, cx),
+        move |window, cx| super::open(settings, window, cx),
     ) else {
         return;
     };

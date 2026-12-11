@@ -56,6 +56,7 @@ use std::{
 };
 
 use giglabo_products::ProductsButton;
+use gpui_kit::TaskExt as _;
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::{
     ActiveTheme as _, Icon, IconName, Sizable as _, Size,
@@ -796,7 +797,7 @@ fn main() {
                 ))),
                 ..Default::default()
             };
-            gpui_kit::open_window(options, cx, |window, cx| {
+            gpui_kit::open_window(options, cx, move |window, cx| {
                 let wire = cx.new(|cx| Wire::new(&settings, window, cx));
                 // The keyboard starts in the news.
                 let focus = wire.read(cx).news.focus_handle(cx);
@@ -808,7 +809,7 @@ fn main() {
                 });
                 wire
             })
-            .expect("open window");
+            .detach_and_log_err(cx);
             // Bring the window to the front: an occluded window draws no frames.
             cx.activate(true);
         });

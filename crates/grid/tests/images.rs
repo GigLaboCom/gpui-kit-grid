@@ -194,7 +194,9 @@ fn open_people(
         gpui_kit_grid::init(cx);
     });
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -204,7 +206,7 @@ fn open_people(
                     ..Default::default()
                 },
                 cx,
-                |_, cx| {
+                move |_, cx| {
                     cx.new(|cx| GridRoot {
                         grid: cx.new(|cx| {
                             configure(LiveGridState::new_standalone(
@@ -217,7 +219,7 @@ fn open_people(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let writer = grid.read_with(cx, |grid, _| grid.writer());

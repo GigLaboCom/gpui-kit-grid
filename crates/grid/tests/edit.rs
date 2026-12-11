@@ -524,10 +524,15 @@ fn test_focus_out_commits(cx: &mut TestAppContext) {
     edit_with(&fixture, cx, "77");
     seen(&fixture);
     // Another window becomes active: the edit stays, as in Excel.
-    let other = cx.update(|cx| {
-        gpui_kit::open_window(Default::default(), cx, |_, cx| cx.new(|_| gpui_kit::Empty))
-            .expect("open window")
-    });
+    let other = cx
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
+            gpui_kit::open_window(Default::default(), cx, move |_, cx| {
+                cx.new(|_| gpui_kit::Empty)
+            })
+        }))
+        .expect("open window");
     cx.update_window(other.0, |_, window, _| window.activate_window())
         .expect("window is open");
     fixture.settle(cx);

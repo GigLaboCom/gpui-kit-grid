@@ -408,14 +408,6 @@ impl Timed {
     }
 }
 
-impl IntoElement for Timed {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 impl Element for Timed {
     type RequestLayoutState = ();
     type PrepaintState = ();
@@ -862,8 +854,12 @@ impl GridHarness {
         let model: Vec<Quote> = (0..ROWS).map(|id| pools.row(&mut rng, id)).collect();
         let samples: Samples = Rc::default();
         let (window, root) = cx
-            .update(|cx| {
-                gpui_kit::open_window(window_options(), cx, |_, cx| {
+            .foreground_executor()
+            .clone()
+            .block_test(cx.update(|cx| {
+                // The window outlives this call: its builder owns a handle.
+                let samples = samples.clone();
+                gpui_kit::open_window(window_options(), cx, move |_, cx| {
                     cx.new(|cx| GridRoot {
                         grid: cx.new(|cx| {
                             configure(LiveGridState::new_standalone(schema, Blotter, options, cx))
@@ -872,7 +868,7 @@ impl GridHarness {
                         group_panel,
                     })
                 })
-            })
+            }))
             .expect("open headless window");
         let grid = cx.read_entity(&root, |root, _| root.grid.clone());
         let writer = cx.read_entity(&grid, |grid, _| grid.writer());
@@ -2257,14 +2253,18 @@ fn table_harness<D: TableDelegate>(delegate: D) -> (Harness, Entity<TableState<D
     let mut cx = headless();
     let samples: Samples = Rc::default();
     let (window, root) = cx
-        .update(|cx| {
-            gpui_kit::open_window(window_options(), cx, |window, cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
+            // The window outlives this call: its builder owns a handle.
+            let samples = samples.clone();
+            gpui_kit::open_window(window_options(), cx, move |window, cx| {
                 cx.new(|cx| TableRoot {
                     table: cx.new(|cx| TableState::new(delegate, window, cx)),
                     samples: samples.clone(),
                 })
             })
-        })
+        }))
         .expect("open headless window");
     let table = cx.read_entity(&root, |root, _| root.table.clone());
     let mut harness = Harness {
@@ -2955,8 +2955,10 @@ fn scenario_select_all(pools: &Pools) {
         })
         .collect();
     let (window, root) = cx
-        .update(|cx| {
-            gpui_kit::open_window(window_options(), cx, |_, cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
+            gpui_kit::open_window(window_options(), cx, move |_, cx| {
                 cx.new(|cx| NamedRoot {
                     grid: cx.new(|cx| {
                         LiveGridState::new_standalone(
@@ -2970,7 +2972,7 @@ fn scenario_select_all(pools: &Pools) {
                     }),
                 })
             })
-        })
+        }))
         .expect("open headless window");
     let grid = cx.read_entity(&root, |root, _| root.grid.clone());
     let writer = cx.read_entity(&grid, |grid, _| grid.writer());
@@ -3199,8 +3201,12 @@ fn scenario_copy_all(pools: &Pools) {
         })
         .collect();
     let (window, root) = cx
-        .update(|cx| {
-            gpui_kit::open_window(window_options(), cx, |_, cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
+            // The window outlives this call: its builder owns a handle.
+            let runner = runner.clone();
+            gpui_kit::open_window(window_options(), cx, move |_, cx| {
                 cx.new(|cx| NamedRoot {
                     grid: cx.new(|cx| {
                         LiveGridState::new_standalone(
@@ -3215,7 +3221,7 @@ fn scenario_copy_all(pools: &Pools) {
                     }),
                 })
             })
-        })
+        }))
         .expect("open headless window");
     let grid = cx.read_entity(&root, |root, _| root.grid.clone());
     let writer = cx.read_entity(&grid, |grid, _| grid.writer());
@@ -3933,8 +3939,12 @@ fn scenario_tree_frames(pools: &Pools, filtered: bool) {
         .len();
     let samples: Samples = Rc::default();
     let (window, root) = cx
-        .update(|cx| {
-            gpui_kit::open_window(window_options(), cx, |_, cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
+            // The window outlives this call: its builder owns a handle.
+            let samples = samples.clone();
+            gpui_kit::open_window(window_options(), cx, move |_, cx| {
                 cx.new(|cx| TreeGridRoot {
                     grid: cx.new(|cx| {
                         LiveGridState::new_standalone(
@@ -3953,7 +3963,7 @@ fn scenario_tree_frames(pools: &Pools, filtered: bool) {
                     samples: samples.clone(),
                 })
             })
-        })
+        }))
         .expect("open headless window");
     let grid = cx.read_entity(&root, |root, _| root.grid.clone());
     let writer = cx.read_entity(&grid, |grid, _| grid.writer());
@@ -5547,8 +5557,10 @@ fn scenario_column_chooser() {
     const STREAM_FRAMES: usize = 300;
     let mut cx = headless();
     let (window, root) = cx
-        .update(|cx| {
-            gpui_kit::open_window(window_options(), cx, |_, cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
+            gpui_kit::open_window(window_options(), cx, move |_, cx| {
                 cx.new(|cx| ChooserRoot {
                     grid: cx.new(|cx| {
                         LiveGridState::new_standalone(
@@ -5563,7 +5575,7 @@ fn scenario_column_chooser() {
                     }),
                 })
             })
-        })
+        }))
         .expect("open headless window");
     let grid = cx.read_entity(&root, |root, _| root.grid.clone());
     let writer = cx.read_entity(&grid, |grid, _| grid.writer());
@@ -7174,7 +7186,9 @@ fn picture_grid<D: LiveGridDelegate>(
     let samples: Samples = Rc::default();
     let marks: DrawMarks = Rc::default();
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             let (store, runner, samples, marks, probe) = (
                 store.clone(),
                 runner.clone(),
@@ -7204,7 +7218,7 @@ fn picture_grid<D: LiveGridDelegate>(
                     probe: reader,
                 })
             })
-        })
+        }))
         .expect("open headless window");
     let grid = cx.read_entity(&root, |root, _| root.grid.clone());
     let mut harness = Harness {

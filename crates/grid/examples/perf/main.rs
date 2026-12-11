@@ -57,6 +57,7 @@ extern crate gpui_kit as gpui;
 
 use std::time::Duration;
 
+use gpui_kit::TaskExt as _;
 use gpui_kit::{AppContext as _, Bounds, WindowBounds, WindowOptions, px, size};
 
 // First: its `out!` and `err!` macros reach the modules after it.
@@ -120,7 +121,7 @@ fn main() {
                 ))),
                 ..Default::default()
             };
-            gpui_kit::open_window(options, cx, |window, cx| {
+            gpui_kit::open_window(options, cx, move |window, cx| {
                 let perf = cx.new(|cx| app::Perf::new(&settings, window, cx));
                 let focus = gpui_kit::Focusable::focus_handle(perf.read(cx).grid(), cx);
                 window.focus(&focus, cx);
@@ -131,7 +132,7 @@ fn main() {
                 });
                 perf
             })
-            .expect("open window");
+            .detach_and_log_err(cx);
             cx.activate(true);
         });
 }

@@ -34,11 +34,12 @@ pub fn run(settings: impl Fn() -> Settings, live_seconds: Option<u64>, dir: &Pat
     let live = live_seconds.is_some();
     let prefix = if live { "wiki-live" } else { "wiki" };
     let start = if live { Start::Live } else { Start::Idle };
+    let first = settings_for(&settings, start);
     let Some((mut snapshot, wiki)) = Snapshot::open(
         dir,
         size(px(WIDTH), px(HEIGHT)),
         super::configure,
-        |window, cx| super::open(settings_for(&settings, start), window, cx),
+        move |window, cx| super::open(first, window, cx),
     ) else {
         return;
     };
@@ -110,17 +111,12 @@ pub fn run(settings: impl Fn() -> Settings, live_seconds: Option<u64>, dir: &Pat
     if live {
         return;
     }
+    let replay = settings_for(&settings, Start::Replay).with_speed(4);
     let Some((mut narrow, wiki)) = Snapshot::open(
         dir,
         size(px(NARROW.0), px(NARROW.1)),
         super::configure,
-        |window, cx| {
-            super::open(
-                settings_for(&settings, Start::Replay).with_speed(4),
-                window,
-                cx,
-            )
-        },
+        move |window, cx| super::open(replay, window, cx),
     ) else {
         return;
     };

@@ -37,6 +37,7 @@
 
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
+use gpui_kit::TaskExt as _;
 use gpui_kit::web::{CanvasFontFallback, WebBackendPreference, WebPlatform};
 use gpui_kit::{
     AnyView, AnyWindowHandle, App, AppContext as _, Application, ApplicationHandle, Context,
@@ -299,10 +300,10 @@ pub fn run(query: &str) {
             // In another site's page, no links to GigLabo's other products.
             giglabo_products::set_hidden(cx, embedded);
             with_page_mut(|page| page.setup(&params, cx));
-            gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
+            gpui_kit::open_window(WindowOptions::default(), cx, move |window, cx| {
                 cx.new(|cx| Shell::new(embedded, window, cx))
             })
-            .expect("open the window");
+            .detach_and_log_err(cx);
             cx.activate(true);
         });
     APPLICATION.set(Some(application));

@@ -167,8 +167,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     env:
-      # gpui-kit (0.10) depends on gpui_web with its default `multithreaded`
-      # feature, whose `wasm_thread` dependency needs a nightly feature gate
+      # gpui-kit's default `web-threads` feature turns on gpui_web's
+      # `multithreaded`, whose `wasm_thread` dependency needs a nightly feature gate
       # even in a single-threaded build; nothing here uses a nightly feature
       # otherwise (as `crates/grid-web/scripts/build-wasm.sh`).
       RUSTC_BOOTSTRAP: 1

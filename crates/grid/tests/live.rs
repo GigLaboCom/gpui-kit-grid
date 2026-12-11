@@ -84,7 +84,9 @@ fn open_live<D: LiveGridDelegate>(
         gpui_kit_grid::init(cx);
     });
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -94,7 +96,7 @@ fn open_live<D: LiveGridDelegate>(
                     ..Default::default()
                 },
                 cx,
-                |_, cx| {
+                move |_, cx| {
                     cx.new(|cx| Root {
                         grid: cx.new(|cx| {
                             configure(LiveGridState::new_standalone(schema, delegate, options, cx))
@@ -102,7 +104,7 @@ fn open_live<D: LiveGridDelegate>(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Rc::new(RefCell::new(Vec::new()));

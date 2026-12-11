@@ -9,7 +9,9 @@
 
 use std::cell::{Cell, RefCell};
 
-use chrono::{DateTime, FixedOffset, NaiveDate, NaiveTime, TimeZone as _, Utc};
+use chrono::{
+    DateTime, Datelike as _, FixedOffset, NaiveDate, NaiveTime, TimeZone as _, Timelike as _, Utc,
+};
 use gpui_kit::component::calendar::{Calendar, CalendarEvent, CalendarState, Date};
 use gpui_kit::component::time_field::{TimeField, TimeFieldState, TimePrecision};
 use gpui_kit::component::{Sizable as _, Size as ComponentSize};
@@ -91,7 +93,7 @@ impl DateEditor {
             (_, CellValue::Timestamp(at)) => {
                 let local = at.with_timezone(&self.offset);
                 let time = if self.with_time {
-                    TimePrecision::Minute.truncate(local.time())
+                    to_minute(local.time())
                 } else {
                     NaiveTime::MIN
                 };
@@ -100,6 +102,46 @@ impl DateEditor {
             _ => None,
         }
     }
+}
+
+/// `time` to the minute, as the time field shows it.
+fn to_minute(time: NaiveTime) -> NaiveTime {
+    naive_time(TimePrecision::Minute.truncate(civil_time(time)))
+}
+
+/// The calendar's day for `day`; `None` past jiff's years (-9999 to 9999).
+fn civil_date(day: NaiveDate) -> Option<jiff::civil::Date> {
+    let year = i16::try_from(day.year()).ok()?;
+    // A month and a day of a valid date always fit.
+    jiff::civil::Date::new(year, day.month() as i8, day.day() as i8).ok()
+}
+
+fn naive_date(day: jiff::civil::Date) -> Option<NaiveDate> {
+    NaiveDate::from_ymd_opt(
+        i32::from(day.year()),
+        u32::try_from(day.month()).ok()?,
+        u32::try_from(day.day()).ok()?,
+    )
+}
+
+/// The time field's time for `time`; a leap second reads as second 59.
+fn civil_time(time: NaiveTime) -> jiff::civil::Time {
+    jiff::civil::Time::new(
+        time.hour() as i8,
+        time.minute() as i8,
+        time.second().min(59) as i8,
+        0,
+    )
+    .unwrap_or(jiff::civil::Time::MIN)
+}
+
+fn naive_time(time: jiff::civil::Time) -> NaiveTime {
+    u32::try_from(time.hour())
+        .ok()
+        .zip(u32::try_from(time.minute()).ok())
+        .zip(u32::try_from(time.second()).ok())
+        .and_then(|((hour, minute), second)| NaiveTime::from_hms_opt(hour, minute, second))
+        .unwrap_or(NaiveTime::MIN)
 }
 
 /// The value of a day and a time of day in `offset`.
@@ -123,13 +165,13 @@ impl<R: GridRow> CellEditor<R> for DateEditor {
         };
         let calendar = cx.new(|cx| {
             let mut calendar = CalendarState::new(window, cx);
-            calendar.set_date(Date::Single(day), window, cx);
+            calendar.set_date(Date::Single(day.and_then(civil_date)), window, cx);
             calendar
         });
         let time_field = self.with_time.then(|| {
             cx.new(|cx| {
                 let mut field = TimeFieldState::new(window, cx).precision(TimePrecision::Minute);
-                field.set_time(time, window, cx);
+                field.set_time(civil_time(time), window, cx);
                 field
             })
         });
@@ -180,11 +222,12 @@ impl DateField {
         let day = match self.calendar.read(cx).date() {
             Date::Single(day) => day,
             Date::Range(start, _) => start,
-        };
+        }
+        .and_then(naive_date);
         let time = self
             .time_field
             .as_ref()
-            .map_or(NaiveTime::MIN, |field| field.read(cx).time());
+            .map_or(NaiveTime::MIN, |field| naive_time(field.read(cx).time()));
         (day, time)
     }
 
@@ -269,7 +312,7 @@ impl EditorField for DateField {
             OwnedValue::Timestamp(at) => {
                 let local = at.with_timezone(&self.offset);
                 let time = if self.time_field.is_some() {
-                    TimePrecision::Minute.truncate(local.time())
+                    to_minute(local.time())
                 } else {
                     NaiveTime::MIN
                 };
@@ -278,10 +321,10 @@ impl EditorField for DateField {
             _ => (None, NaiveTime::MIN),
         };
         self.calendar.update(cx, |calendar, cx| {
-            calendar.set_date(Date::Single(day), window, cx)
+            calendar.set_date(Date::Single(day.and_then(civil_date)), window, cx)
         });
         if let Some(field) = &self.time_field {
-            field.update(cx, |field, cx| field.set_time(time, window, cx));
+            field.update(cx, |field, cx| field.set_time(civil_time(time), window, cx));
         }
         // The store's value is the new starting point: untouched again.
         *self.start.borrow_mut() = value.clone();

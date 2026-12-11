@@ -44,6 +44,7 @@ use std::{
 };
 
 use giglabo_products::ProductsButton;
+use gpui_kit::TaskExt as _;
 use gpui_kit::component::{
     ActiveTheme as _, Icon, IconName, IndexPath, Sizable as _, Size, Theme, ThemeMode,
     button::{Button, Toggle},
@@ -538,7 +539,7 @@ fn main() {
                 window.focus(&grid, cx);
                 root
             })
-            .expect("open window");
+            .detach_and_log_err(cx);
             // Bring the window to the front: an occluded window draws no frames.
             cx.activate(true);
         });

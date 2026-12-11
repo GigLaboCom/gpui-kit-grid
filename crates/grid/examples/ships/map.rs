@@ -174,12 +174,12 @@ pub struct MapCache {
 /// What the map paints from paths, in order, and the graticule's labels.
 #[derive(Default)]
 struct Layers {
-    graticule: Vec<(Path<Pixels>, Hsla)>,
+    graticule: Vec<(Path, Hsla)>,
     labels: Vec<(String, Point<Pixels>)>,
-    wakes: Vec<(Path<Pixels>, Hsla)>,
+    wakes: Vec<(Path, Hsla)>,
     /// The quiet vessels' arrows, then the others'.
-    arrows: [Vec<(Path<Pixels>, Hsla)>; 2],
-    selected: Vec<(Path<Pixels>, Hsla)>,
+    arrows: [Vec<(Path, Hsla)>; 2],
+    selected: Vec<(Path, Hsla)>,
 }
 
 /// The map of `frame` (the `version`th) over `area`, `selected` ringed.
@@ -318,7 +318,7 @@ fn step(steps: &[f32], scale: f32, min_gap: f32) -> f32 {
         .unwrap_or(steps[steps.len() - 1])
 }
 
-fn paths(builders: Vec<PathBuilder>, colors: impl Fn(usize) -> Hsla) -> Vec<(Path<Pixels>, Hsla)> {
+fn paths(builders: Vec<PathBuilder>, colors: impl Fn(usize) -> Hsla) -> Vec<(Path, Hsla)> {
     builders
         .into_iter()
         .enumerate()
@@ -417,7 +417,7 @@ fn polyline(path: &mut PathBuilder, points: &[(f32, f32)], projection: &Projecti
     }
 }
 
-fn paint_paths(paths: &[(Path<Pixels>, Hsla)], window: &mut Window) {
+fn paint_paths(paths: &[(Path, Hsla)], window: &mut Window) {
     for (path, color) in paths {
         window.paint_path(path.clone(), *color);
     }

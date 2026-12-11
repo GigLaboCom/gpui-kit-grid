@@ -195,7 +195,9 @@ fn open_dock(
     build: impl FnOnce(&Entity<DockArea>, &mut Window, &mut App) + 'static,
 ) -> (AnyWindowHandle, Entity<DockArea>) {
     let (window, workspace) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds {
@@ -205,14 +207,14 @@ fn open_dock(
                     ..Default::default()
                 },
                 cx,
-                |window, cx| {
+                move |window, cx| {
                     let (area, skin) = DockSkin::dock_area("trading", None, window, cx);
                     skin.set_panel_style(PanelStyle::TabBar, cx);
                     build(&area, window, cx);
                     cx.new(|_| Workspace { area })
                 },
             )
-        })
+        }))
         .expect("open window");
     let area = workspace.read_with(cx, |workspace, _| workspace.area.clone());
     settle(cx, window);

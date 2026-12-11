@@ -256,12 +256,14 @@ pub(crate) mod tests {
         let control = Control::new(0);
         let bus = cx.new(|_| InstrumentBus::new(control.clone()));
         let (window, view) = cx
-            .update(|cx| {
+            .foreground_executor()
+            .clone()
+            .block_test(cx.update(|cx| {
                 let (bus, control) = (bus.clone(), control.clone());
                 gpui_kit::open_window(WindowOptions::default(), cx, move |_, cx| {
                     cx.new(|cx| build(&bus, &control, cx))
                 })
-            })
+            }))
             .expect("open window");
         (window, view, bus, control)
     }

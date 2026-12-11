@@ -35,6 +35,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+use gpui_kit::TaskExt as _;
 use gpui_kit::base::{h_flex, v_flex};
 use gpui_kit::component::{
     ActiveTheme as _, Sizable as _,
@@ -648,7 +649,7 @@ fn main() {
                 });
                 workspace
             })
-            .expect("open window");
+            .detach_and_log_err(cx);
             cx.activate(true);
         });
 }

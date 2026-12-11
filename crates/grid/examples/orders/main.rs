@@ -73,6 +73,7 @@ use std::{
 
 use async_channel::Sender;
 use chrono::Utc;
+use gpui_kit::TaskExt as _;
 use gpui_kit::component::{
     ActiveTheme as _, Disableable as _, Sizable as _, Size, button::Button, checkbox::Checkbox,
     menu::PopupMenu, progress::Progress, status_bar::StatusBar, tag::Tag,
@@ -1204,7 +1205,7 @@ fn main() {
                 window.focus(&grid, cx);
                 root
             })
-            .expect("open window");
+            .detach_and_log_err(cx);
             // Bring the window to the front: an occluded window draws no frames.
             cx.activate(true);
         });
@@ -1231,7 +1232,7 @@ fn run_snapshot(mut settings: Settings, dir: &std::path::Path) {
             };
             cx.bind_keys([KeyBinding::new(new_order, NewOrder, Some(KEY_CONTEXT))]);
         },
-        |window, cx| cx.new(|cx| Root::new(settings, window, cx)),
+        move |window, cx| cx.new(|cx| Root::new(settings, window, cx)),
     ) else {
         return;
     };

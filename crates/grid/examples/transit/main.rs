@@ -95,6 +95,7 @@
 // GPUI's `Action` derive spells its paths `gpui::`.
 extern crate gpui_kit as gpui;
 
+use gpui_kit::TaskExt as _;
 use gpui_kit::{Bounds, WindowBounds, WindowOptions, px, size};
 
 // First: its `out!` and `err!` macros reach the modules after it.
@@ -142,7 +143,7 @@ fn main() {
                 ))),
                 ..Default::default()
             };
-            gpui_kit::open_window(options, cx, |window, cx| {
+            gpui_kit::open_window(options, cx, move |window, cx| {
                 let transit = app::open(settings, window, cx);
                 // Closing the window ends the producer and the example.
                 window.on_window_should_close(cx, |_, cx| {
@@ -151,7 +152,7 @@ fn main() {
                 });
                 transit
             })
-            .expect("open window");
+            .detach_and_log_err(cx);
             // Bring the window to the front: an occluded window draws no frames.
             cx.activate(true);
         });

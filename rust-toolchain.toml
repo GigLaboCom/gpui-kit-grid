@@ -1,5 +1,6 @@
 [toolchain]
-# gpui-pre 0.3.12 needs Rust >= 1.98 (`Option::map_or_default` in gpui-pre-macos, stable
-# since 1.98; 0.3.8 needed 1.95). gpui-kit CI itself uses the latest stable.
-channel = "1.98.0"
+# gpui-pre 0.3.15 and later need Rust >= 1.100 (`drop_guard` and `trim_prefix_suffix`,
+# stable since 1.100; 0.3.12 needed 1.98, 0.3.8 1.95). gpui-kit CI itself uses the latest
+# stable.
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]

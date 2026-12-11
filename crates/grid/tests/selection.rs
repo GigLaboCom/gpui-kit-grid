@@ -168,7 +168,9 @@ fn open(
     let height = 26. * 11.;
     let (outer_cancels, outer_confirms) = (Rc::new(Cell::new(0)), Rc::new(Cell::new(0)));
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             let (outer_cancels, outer_confirms) = (outer_cancels.clone(), outer_confirms.clone());
             gpui_kit::open_window(
                 WindowOptions {
@@ -200,7 +202,7 @@ fn open(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     let events = Events::default();

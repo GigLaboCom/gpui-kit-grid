@@ -19,7 +19,7 @@ applications only through a gpui-kit release (see gpui-kit `CONTRIBUTING.md`,
 
 So this repository:
 
-- depends on `gpui-kit` from crates.io on one minor release (`0.10`; each
+- depends on `gpui-kit` from crates.io on one minor release (`0.13`; each
   minor release pins a new snapshot, and `Cargo.lock` holds the exact
   release), or on a git `rev` to try an unreleased change;
 - does not list `gpui-pre*` crates, except crates gpui-kit does not re-export,
@@ -49,7 +49,7 @@ The tracked `.cargo/config.toml` includes that file when it exists, and
 root, and the patch covers `crates/grid-web` too. The checkout's version must
 match the requirement in `Cargo.toml` (cargo ignores the patch otherwise);
 check out the tag of the release `Cargo.lock` holds (`git -C ../gpui-kit
-checkout v0.10.0`) to build what CI builds.
+checkout v0.13.0`) to build what CI builds.
 
 While the patch is active, cargo records gpui-kit's crates in `Cargo.lock` and
 `crates/grid-web/Cargo.lock` as path packages (their `source` lines go away), so

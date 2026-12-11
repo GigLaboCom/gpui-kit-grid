@@ -197,7 +197,9 @@ fn open_root<D: LiveGridDelegate>(
     });
     let outer_copies = Rc::new(Cell::new(0));
     let (window, root) = cx
-        .update(|cx| {
+        .foreground_executor()
+        .clone()
+        .block_test(cx.update(|cx| {
             let outer_copies = outer_copies.clone();
             gpui_kit::open_window(
                 WindowOptions {
@@ -222,7 +224,7 @@ fn open_root<D: LiveGridDelegate>(
                     })
                 },
             )
-        })
+        }))
         .expect("open window");
     let grid = root.read_with(cx, |root, _| root.grid.clone());
     Fixture {
