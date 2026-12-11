@@ -74,7 +74,7 @@ A saved layout survives schema changes: unknown columns are ignored and new ones
 With the `derive` feature, `#[derive(GridColumns)]` writes the column enum's implementation:
 
 ```toml
-gpui-kit-grid = { version = "2", features = ["derive"] }
+gpui-kit-grid = { version = "3", features = ["derive"] }
 ```
 
 ```rust src="crates/grid/tests/derive.rs#derived-columns"

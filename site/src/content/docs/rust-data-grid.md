@@ -13,7 +13,7 @@ What it says about another library comes from that library's own documentation, 
 
 | Library | Toolkit | Draws | Rows by | Sorting and filtering | Groups and trees |
 |---|---|---|---|---|---|
-| gpui-kit-grid 2.0 | GPUI, gpui-kit 0.10 | Visible cells, painted by one element | Key | Built in, in the background | Groups with aggregates, trees |
+| gpui-kit-grid 3.0 | GPUI, gpui-kit 0.13 | Visible cells, painted by one element | Key | Built in, in the background | Groups with aggregates, trees |
 | `DataTable`, gpui-kit 0.10 | GPUI, gpui-kit 0.10 | An element per visible cell | Index | The delegate sorts on a click; no filtering | No |
 | gpui-table 0.9 | GPUI, gpui-kit 0.9 | As `DataTable` | Index; an optional row id keeps the selection | Built in, on the UI thread | Not documented |
 | sqlly-datatable 4.1 | GPUI, gpui 0.2 | Visible rows, painted on a canvas | Position | Built in, on the UI thread | One group column; a pivot view |
@@ -44,7 +44,7 @@ gpui-kit-grid is not the one to take for rows of different heights (each grid ha
 
 ### gpui-kit-grid
 
-A live data grid on gpui-kit 0.10, Apache-2.0. A background task owns the rows and takes writes by key from any thread; sorting, filtering, grouping, aggregates and trees are rebuilt from snapshots in the background; one element paints the visible cells; selection and focus follow the key. It edits under live updates, holds elements in cells, copies and exports in the background, and moves, freezes, hides and saves columns. [Getting started](../start/) builds a first grid, [Concepts](../concepts/) explains the model, and eight of the [examples](../examples/) run in the browser.
+A live data grid on gpui-kit 0.13, Apache-2.0. A background task owns the rows and takes writes by key from any thread; sorting, filtering, grouping, aggregates and trees are rebuilt from snapshots in the background; one element paints the visible cells; selection and focus follow the key. It edits under live updates, holds elements in cells, copies and exports in the background, and moves, freezes, hides and saves columns. [Getting started](../start/) builds a first grid, [Concepts](../concepts/) explains the model, and eight of the [examples](../examples/) run in the browser.
 
 ### gpui-kit `DataTable`
 

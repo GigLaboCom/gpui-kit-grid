@@ -14,6 +14,7 @@ Where gpui-kit-grid stands and what may come next.
 
 | Version | Date | Where | gpui-kit | Rust |
 |---|---|---|---|---|
+| 3.0.0 | 2026-12-11 | [crates.io](https://crates.io/crates/gpui-kit-grid/3.0.0) | 0.13 | 1.100 |
 | 2.0.0 | 2026-11-19 | [crates.io](https://crates.io/crates/gpui-kit-grid/2.0.0) | 0.10 | 1.98 |
 | 1.0.0 | 2026-11-13 | GitHub, tag `v1.0.0` | git revision `146ab45` | 1.95 |
 
