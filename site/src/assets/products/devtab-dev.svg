@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- DevTab.Dev, the master mark (128 px, the store): a dark tile with a gradient border, an arrow, a slash and a bar with a glow, and small accents (micro-accents). -->
+  <defs>
+    <linearGradient id="bgGrad" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18202B" />
+      <stop offset="100%" stop-color="#0B0F15" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="6" y1="64" x2="122" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="52%" stop-color="#2AF598" />
+      <stop offset="100%" stop-color="#B4FF39" />
+    </linearGradient>
+    <linearGradient id="arrowGrad" x1="24" y1="64" x2="54" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00D4FF" />
+      <stop offset="100%" stop-color="#26F2C4" />
+    </linearGradient>
+    <linearGradient id="codeGrad" x1="52" y1="93" x2="100" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1EF0CE" />
+      <stop offset="55%" stop-color="#7CFF5B" />
+      <stop offset="100%" stop-color="#B8FF33" />
+    </linearGradient>
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="4" />
+  <rect x="10.5" y="10.5" width="107" height="107" rx="23.5" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1" />
+  <g filter="url(#neonGlow)">
+    <path d="M24 59 H34 L27 52 L34 45 L53 64 L34 83 L27 76 L34 69 H24 Z" fill="url(#arrowGrad)" />
+    <polygon points="71,35 81.5,35 62.5,93 52,93" fill="url(#codeGrad)" />
+    <rect x="90" y="35" width="10" height="58" rx="2" fill="#A8FF38" />
+  </g>
+  <g id="micro-accents" opacity="0.88">
+    <circle cx="51" cy="42" r="2" fill="#9EFF3B" />
+    <path d="M61 37 H59.5 C58.5 37 58 37.5 58 38.5 V40.5 C58 41.3 57.3 42 56.5 42 C57.3 42 58 42.7 58 43.5 V45.5 C58 46.5 58.5 47 59.5 47 H61" stroke="#9EFF3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M74 80 H75.5 C76.5 80 77 80.5 77 81.5 V83.5 C77 84.3 77.7 85 78.5 85 C77.7 85 77 85.7 77 86.5 V88.5 C77 89.5 76.5 90 75.5 90 H74" stroke="#2AF5C8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="26" y="85.5" width="15" height="3" rx="1.5" fill="#00E5FF" opacity="0.32" />
+    <circle cx="47" cy="87" r="2" fill="#00E5FF" />
+  </g>
+</svg>
