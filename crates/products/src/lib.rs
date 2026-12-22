@@ -58,7 +58,7 @@ const BUTTON_LOGO_SIZE: f32 = 16.;
 const LIST: &str = include_str!("../products.json");
 
 /// Each card's icon, by its `id` in `products.json`.
-const ICONS: [(&str, &[u8]); 7] = [
+const ICONS: [(&str, &[u8]); 8] = [
     ("smbact", include_bytes!("../icons/smbact.png")),
     ("wipemark", include_bytes!("../icons/wipemark.png")),
     ("mnemovi", include_bytes!("../icons/mnemovi.png")),
@@ -67,6 +67,7 @@ const ICONS: [(&str, &[u8]); 7] = [
         include_bytes!("../icons/heretic-lazy-shot.png"),
     ),
     ("watchword", include_bytes!("../icons/watchword.png")),
+    ("devtab-dev", include_bytes!("../icons/devtab-dev.png")),
     ("moat-atlas", include_bytes!("../icons/moat-atlas.png")),
     ("giglabo", include_bytes!("../icons/giglabo.png")),
 ];

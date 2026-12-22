@@ -37,6 +37,13 @@
       "plate": true
     },
     {
+      "id": "devtab-dev",
+      "group": "web",
+      "name": "DevTab.Dev",
+      "url": "https://devtab.dev/?utm_source=gpui-kit-grid&utm_medium=cross-promo",
+      "tagline": "Your terminal, git review and 40+ offline dev tools in one Chrome tab. Terminal and git use a free companion app."
+    },
+    {
       "id": "moat-atlas",
       "group": "web",
       "name": "Moat Atlas",

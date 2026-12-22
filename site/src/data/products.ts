@@ -9,6 +9,7 @@ import wipemark from '../assets/products/wipemark.svg';
 import mnemovi from '../assets/products/mnemovi.svg';
 import lazyShot from '../assets/products/heretic-lazy-shot.png';
 import watchword from '../assets/products/watchword.svg';
+import devtab from '../assets/products/devtab-dev.svg';
 import moatAtlas from '../assets/products/moat-atlas.svg';
 
 export type Group = 'desktop' | 'ai' | 'web';
@@ -69,6 +70,14 @@ export const products: Product[] = [
 			'An open-source MCP server: shared memory for every AI agent, text, prompts and files under memorable keywords.',
 		icon: watchword,
 		plate: true,
+	},
+	{
+		group: 'web',
+		name: 'DevTab.Dev',
+		url: 'https://devtab.dev',
+		tagline:
+			'Your terminal, git review and 40+ offline dev tools in one Chrome tab. Terminal and git use a free companion app.',
+		icon: devtab,
 	},
 	{
 		group: 'web',
